@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% block content %}
+{% set has_filters = request.args.get('q') or request.args.get('department') or request.args.get('semester') %}
 <div class="heading">
   <div><h1>Student directory</h1><p>Manage student records and enrollment details.</p></div>
   <a class="button primary" href="{{ url_for('edit') }}">Add student</a>
@@ -20,12 +21,20 @@
         {% endfor %}
       </select>
     </label>
+    <label>Semester
+      <select name="semester">
+        <option value="">All semesters</option>
+        {% for semester in range(1, 9) %}
+          <option value="{{ semester }}" {% if semester | string == request.args.get('semester') %}selected{% endif %}>{{ semester }}</option>
+        {% endfor %}
+      </select>
+    </label>
     <button class="button primary">Apply filters</button>
-    {% if request.args.get('q') or request.args.get('department') %}
+    {% if has_filters %}
       <a class="button" href="{{ url_for('index') }}">Clear</a>
     {% endif %}
     {% if version != '1.0' %}
-      <a class="button" href="{{ url_for('export', q=request.args.get('q', ''), department=request.args.get('department', '')) }}">Export CSV</a>
+      <a class="button" href="{{ url_for('export', q=request.args.get('q', ''), department=request.args.get('department', ''), semester=request.args.get('semester', '')) }}">Export CSV</a>
     {% endif %}
   </form>
   {% if students %}
@@ -46,8 +55,8 @@
     </table></div>
   {% else %}
     <div class="empty">
-      <h2>{{ 'No matching students' if request.args.get('q') or request.args.get('department') else 'No students yet' }}</h2>
-      <p>{{ 'Try a different search or department.' if request.args.get('q') or request.args.get('department') else 'Add a student to start building your directory.' }}</p>
+      <h2>{{ 'No matching students' if has_filters else 'No students yet' }}</h2>
+      <p>{{ 'Try a different search or filter.' if has_filters else 'Add a student to start building your directory.' }}</p>
     </div>
   {% endif %}
 </section>

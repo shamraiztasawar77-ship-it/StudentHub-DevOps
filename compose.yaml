@@ -1,0 +1,14 @@
+name: studenthub
+services:
+  app:
+    build: .
+    image: studenthub:${STUDENTHUB_RELEASE:-2.0}
+    environment:
+      STUDENTHUB_RELEASE: ${STUDENTHUB_RELEASE:-2.0}
+    ports:
+      - "127.0.0.1:${STUDENTHUB_PORT:-8000}:8000"
+    volumes:
+      - student_data:/data
+    restart: unless-stopped
+volumes:
+  student_data:
