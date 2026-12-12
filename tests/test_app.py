@@ -106,6 +106,17 @@ def test_department_filter(client, record):
     assert b'Morgan Example' in data and b'Avery Example' not in data
 
 
+def test_semester_filter_applies_to_directory_and_csv(client, record):
+    client.post('/students/new', data=record)
+    client.post('/students/new', data={**record, 'enrollment': 'DEMO-002', 'semester': '5'})
+    filters = {'semester': '5', 'department': record['department']}
+    directory = client.get('/', query_string=filters).data
+    assert b'DEMO-002' in directory and b'DEMO-001' not in directory
+    export = client.get('/students/export.csv', query_string=filters).data
+    assert b'DEMO-002' in export and b'DEMO-001' not in export
+    assert b'No matching students' in client.get('/', query_string={'semester': '8'}).data
+
+
 def test_missing_student(client):
     assert client.get('/students/999/edit').status_code == 404
     assert client.post('/students/999/delete').status_code == 404
