@@ -69,13 +69,15 @@ def create_app(config=None):
     def filtered_students():
         query = request.args.get('q', '').strip()
         department = request.args.get('department', '').strip()
+        semester = request.args.get('semester', '').strip()
         return db().execute('''
             SELECT * FROM students
             WHERE (? = '' OR instr(lower(name), lower(?)) > 0
                 OR instr(lower(enrollment), lower(?)) > 0 OR instr(lower(email), lower(?)) > 0)
               AND (? = '' OR department = ?)
+              AND (? = '' OR semester = ?)
             ORDER BY name COLLATE NOCASE, id
-        ''', (query, query, query, query, department, department)).fetchall()
+        ''', (query, query, query, query, department, department, semester, semester)).fetchall()
 
     @app.get('/')
     def index():
