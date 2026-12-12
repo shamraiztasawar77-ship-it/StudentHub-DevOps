@@ -1,0 +1,33 @@
+name: StudentHub CI
+on:
+  push:
+  pull_request:
+    branches: [main, development]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: 'requirements*.txt'
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Build application bytecode
+        run: python -m compileall -q app.py tests
+      - name: Check code quality
+        run: python -m ruff check app.py tests
+      - name: Run automated tests
+        run: python -m pytest -v
+      - name: Build container image
+        run: docker build -t studenthub:ci .
+      - name: Smoke-test container
+        run: |
+          docker run -d --name studenthub-ci -p 127.0.0.1:8000:8000 studenthub:ci
+          trap 'docker logs studenthub-ci; docker rm -f studenthub-ci' EXIT
+          curl --fail --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/health
+          curl --fail http://127.0.0.1:8000/ | grep 'Student directory'
