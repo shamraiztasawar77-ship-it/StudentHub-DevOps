@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="heading">
+  <div><h1>Student directory</h1><p>Manage student records and enrollment details.</p></div>
+  <a class="button primary" href="{{ url_for('edit') }}">Add student</a>
+</div>
+<dl class="stats">
+  <div><dt>Total students</dt><dd>{{ stats.total }}</dd></div>
+  <div><dt>Departments represented</dt><dd>{{ stats.departments }}</dd></div>
+  <div><dt>Semesters represented</dt><dd>{{ stats.semesters }}</dd></div>
+</dl>
+<section class="panel" aria-label="Student records">
+  <form class="filters" method="get">
+    <label>Search<input type="search" name="q" placeholder="Name, enrollment or email" value="{{ request.args.get('q', '') }}"></label>
+    <label>Department
+      <select name="department">
+        <option value="">All departments</option>
+        {% for department in departments %}
+          <option {% if department == request.args.get('department') %}selected{% endif %}>{{ department }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="button primary">Apply filters</button>
+    {% if request.args.get('q') or request.args.get('department') %}
+      <a class="button" href="{{ url_for('index') }}">Clear</a>
+    {% endif %}
+    {% if version != '1.0' %}
+      <a class="button" href="{{ url_for('export', q=request.args.get('q', ''), department=request.args.get('department', '')) }}">Export CSV</a>
+    {% endif %}
+  </form>
+  {% if students %}
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Student</th><th scope="col">Enrollment</th><th scope="col">Department</th><th scope="col">Semester</th><th scope="col">Actions</th></tr></thead>
+      <tbody>
+        {% for student in students %}
+          <tr>
+            <td><strong>{{ student.name }}</strong><small>{{ student.email }}</small></td>
+            <td>{{ student.enrollment }}</td><td>{{ student.department }}</td><td>{{ student.semester }}</td>
+            <td class="row-actions">
+              <a href="{{ url_for('edit', student_id=student.id) }}" aria-label="Edit {{ student.name }}">Edit</a>
+              <a class="danger-text" href="{{ url_for('confirm_delete', student_id=student.id) }}" aria-label="Delete {{ student.name }}">Delete</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}
+    <div class="empty">
+      <h2>{{ 'No matching students' if request.args.get('q') or request.args.get('department') else 'No students yet' }}</h2>
+      <p>{{ 'Try a different search or department.' if request.args.get('q') or request.args.get('department') else 'Add a student to start building your directory.' }}</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

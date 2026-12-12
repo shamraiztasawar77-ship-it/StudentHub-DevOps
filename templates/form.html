@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% set errors = errors | default({}) %}
+{% block title %}{{ 'Edit student' if editing else 'Add student' }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('index') }}">← Student directory</a>
+<section class="panel narrow">
+  <h1>{{ 'Edit student' if editing else 'Add student' }}</h1>
+  <form class="student-form" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% for field, title, kind, length in [('name', 'Full name', 'text', 100), ('enrollment', 'Enrollment number', 'text', 40), ('email', 'Email address', 'email', 254)] %}
+      <label>{{ title }}
+        <input name="{{ field }}" type="{{ kind }}" value="{{ student[field] | default('') }}" maxlength="{{ length }}" required
+          {% if errors.get(field) %}aria-invalid="true" aria-describedby="{{ field }}-error"{% endif %}>
+      </label>
+      {% if errors.get(field) %}<p class="field-error" id="{{ field }}-error">{{ errors[field] }}</p>{% endif %}
+    {% endfor %}
+    <label>Department
+      <select name="department" required {% if errors.get('department') %}aria-invalid="true" aria-describedby="department-error"{% endif %}>
+        <option value="">Choose a department</option>
+        {% for department in departments %}<option {% if department == student.department %}selected{% endif %}>{{ department }}</option>{% endfor %}
+      </select>
+    </label>
+    {% if errors.get('department') %}<p class="field-error" id="department-error">{{ errors.department }}</p>{% endif %}
+    <label>Semester
+      <select name="semester" required {% if errors.get('semester') %}aria-invalid="true" aria-describedby="semester-error"{% endif %}>
+        <option value="">Choose a semester</option>
+        {% for number in range(1, 9) %}<option {% if number | string == student.semester | default('') | string %}selected{% endif %}>{{ number }}</option>{% endfor %}
+      </select>
+    </label>
+    {% if errors.get('semester') %}<p class="field-error" id="semester-error">{{ errors.semester }}</p>{% endif %}
+    <div class="actions">
+      <button class="button primary">{{ 'Save changes' if editing else 'Add student' }}</button>
+      <a class="button" href="{{ url_for('index') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

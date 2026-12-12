@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Delete student{% endblock %}
+{% block content %}
+<section class="panel narrow confirm">
+  <h1>Delete student?</h1>
+  <p>Remove <strong>{{ student.name }}</strong> ({{ student.enrollment }}) from the directory.</p>
+  <form method="post" class="actions">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="button danger">Delete student</button>
+    <a class="button" href="{{ url_for('index') }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

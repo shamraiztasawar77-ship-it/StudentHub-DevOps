@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Student directory{% endblock %} · StudentHub</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <header class="top">
+    <nav class="shell nav">
+      <a class="brand" href="{{ url_for('index') }}"><span class="mark" aria-hidden="true">SH</span> StudentHub</a>
+      <span class="version">v{{ version }}</span>
+    </nav>
+  </header>
+  <main class="shell">
+    {% for message in get_flashed_messages() %}
+      <p class="notice" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

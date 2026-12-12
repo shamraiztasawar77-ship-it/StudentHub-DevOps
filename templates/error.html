@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}StudentHub error{% endblock %}
+{% block content %}
+<section class="panel narrow confirm">
+  <h1>Unable to complete the request</h1>
+  <p>{{ message }}</p>
+  <a class="button primary" href="{{ url_for('index') }}">Back to directory</a>
+</section>
+{% endblock %}

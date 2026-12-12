@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+instance/
+*.sqlite*
+.env
+*.tfstate*
+.terraform/
+*.tfplan
+*.retry
+/Assignment-2-Fall-26-28112026-050240pm (1).pdf
+/02-131232-035-156098107024-06122026-041018pm.pdf
+/StudentHub-Assignment-*.zip
+.vscode/
+build/
+dist/
