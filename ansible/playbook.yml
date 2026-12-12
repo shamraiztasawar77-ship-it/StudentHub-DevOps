@@ -1,0 +1,58 @@
+---
+- name: Configure StudentHub on Ubuntu 24.04
+  hosts: studenthub
+  vars:
+    studenthub_home: "{{ ansible_facts.user_dir }}/studenthub-assignment"
+    studenthub_source: "{{ playbook_dir }}/.."
+  tasks:
+    - name: Install Python 3.12 and venv support
+      become: true
+      ansible.builtin.apt:
+        name:
+          - python3.12
+          - python3.12-venv
+        state: present
+
+    - name: Create private application directories
+      ansible.builtin.file:
+        path: "{{ studenthub_home }}/{{ item }}"
+        state: directory
+        mode: '0750'
+      loop:
+        - app
+        - data
+        - config
+
+    - name: Copy application and dependency specification
+      ansible.builtin.copy:
+        src: "{{ studenthub_source }}/{{ item }}"
+        dest: "{{ studenthub_home }}/app/"
+        mode: preserve
+      loop:
+        - app.py
+        - requirements.txt
+        - templates
+        - static
+
+    - name: Install application dependencies in an isolated environment
+      ansible.builtin.pip:
+        requirements: "{{ studenthub_home }}/app/requirements.txt"
+        virtualenv: "{{ studenthub_home }}/.venv"
+        virtualenv_command: /usr/bin/python3.12 -m venv
+
+    - name: Write the application environment
+      ansible.builtin.template:
+        src: studenthub.env.j2
+        dest: "{{ studenthub_home }}/config/studenthub.env"
+        mode: '0600'
+
+    - name: Verify the configured application factory
+      ansible.builtin.command:
+        argv:
+          - "{{ studenthub_home }}/.venv/bin/python"
+          - -c
+          - from app import create_app; response = create_app().test_client().get('/health'); print(response.json); assert response.status_code == 200
+        chdir: "{{ studenthub_home }}/app"
+      environment:
+        STUDENTHUB_DATABASE: "{{ studenthub_home }}/data/students.sqlite3"
+      changed_when: false
