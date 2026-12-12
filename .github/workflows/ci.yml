@@ -30,6 +30,13 @@ jobs:
         run: |
           docker run -d --name studenthub-ci -p 127.0.0.1:8000:8000 studenthub:ci
           trap 'docker logs studenthub-ci; docker rm -f studenthub-ci' EXIT
-          curl --fail --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/health |
+          for attempt in {1..30}; do
+            if [ "$(docker inspect --format '{{.State.Health.Status}}' studenthub-ci)" = healthy ]; then
+              break
+            fi
+            sleep 2
+          done
+          test "$(docker inspect --format '{{.State.Health.Status}}' studenthub-ci)" = healthy
+          curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8000/health |
             python -c 'import json, sys; assert json.load(sys.stdin)["status"] == "ok"'
-          curl --fail http://127.0.0.1:8000/ | grep 'Student directory'
+          curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8000/ | grep 'Student directory'
